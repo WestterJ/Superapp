@@ -21,3 +21,8 @@ Envie os cinco arquivos diretamente à raiz do repositório GitHub Pages, substi
 - Os links dos aplicativos são salvos na nuvem por usuário autenticado.
 - O login é independente dos logins dos outros aplicativos; não há SSO nesta versão.
 - Se já havia atalhos guardados no mesmo navegador, os links locais válidos podem ser migrados para a conta na primeira carga se a tabela ainda estiver vazia.
+
+## v1.1.0 — base comum (15/12/2026)
+- Visual da família de apps (westterj.github.io/core): menu lateral marinho, destaque dourado, fonte Inter, ícones desenhados (os emojis salvos nos cartões viram ícones da família), tema claro/escuro.
+- Login no modelo comum. Novas opções de ícone (Compras, Escola) e de cor (verde-azulado, laranja) para os cartões, combinando com os apps.
+- Novo `layout.js`; `style.css` refeito sobre os tokens. `app.js` e a tabela `central_apps` não mudaram.
