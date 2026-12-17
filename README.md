@@ -26,3 +26,7 @@ Envie os cinco arquivos diretamente à raiz do repositório GitHub Pages, substi
 - Visual da família de apps (westterj.github.io/core): menu lateral marinho, destaque dourado, fonte Inter, ícones desenhados (os emojis salvos nos cartões viram ícones da família), tema claro/escuro.
 - Login no modelo comum. Novas opções de ícone (Compras, Escola) e de cor (verde-azulado, laranja) para os cartões, combinando com os apps.
 - Novo `layout.js`; `style.css` refeito sobre os tokens. `app.js` e a tabela `central_apps` não mudaram.
+
+## v1.2.0 — login compartilhado (17/12/2026)
+- Configurações explica que os apps do mesmo endereço usam a mesma conta e que cada um mantém sua tela de entrada.
+- "Sair" pede confirmação e desconecta só este navegador (scope local), sem derrubar a sessão nos outros aparelhos.
