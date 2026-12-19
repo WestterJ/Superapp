@@ -1,4 +1,4 @@
-/* Minha Central v1.1.0 — base comum: ícones, tema claro/escuro e menu no celular. */
+/* Minha Central v1.3.0 — base comum: ícones, tema claro/escuro e menu no celular. */
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);

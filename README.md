@@ -30,3 +30,8 @@ Envie os cinco arquivos diretamente à raiz do repositório GitHub Pages, substi
 ## v1.2.0 — login compartilhado (17/12/2026)
 - Configurações explica que os apps do mesmo endereço usam a mesma conta e que cada um mantém sua tela de entrada.
 - "Sair" pede confirmação e desconecta só este navegador (scope local), sem derrubar a sessão nos outros aparelhos.
+
+## v1.3.0 — painel "Uso da IA" (19/12/2026)
+- Menu "Uso da IA", visível só para o administrador da Central (`central_is_admin`).
+- Números do período (7, 30 ou 90 dias), limite das últimas 24 h por conta, gráfico por dia, uso por app e por tipo, e as 40 últimas chamadas.
+- Dados da função `central_ia_painel` (tabela `ai_eventos`); a tela só lê, não grava nada.
