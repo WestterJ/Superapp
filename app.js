@@ -13,6 +13,7 @@
   let loadingPromise = null, loadedUserId = null;
   const hasSupabase = Boolean(window.supabase?.createClient);
   if (hasSupabase) supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  window.centralSupabase = supabase; // usado pelo painel de IA (ia-painel.js)
 
   function escapeHtml(value) { return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
   function safeUrl(value) { try { const u = new URL(value); return ["https:","http:"].includes(u.protocol) ? u.href : ""; } catch { return ""; } }
@@ -57,7 +58,7 @@
     loadingPromise=loadCloudApps().then(()=>{loadedUserId=user.id;}).finally(()=>{loadingPromise=null;});
     return loadingPromise;
   }
-  function navigate(view) { const labels={home:"Início",manage:"Gerenciar aplicativos",settings:"Configurações"};document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===view+"View"));document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view));$("pageLabel").textContent=labels[view]||"Início";$("sidebar").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"}); }
+  function navigate(view) { const labels={home:"Início",manage:"Gerenciar aplicativos",settings:"Configurações",ia:"Uso da IA"};document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===view+"View"));document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view));$("pageLabel").textContent=labels[view]||"Início";document.dispatchEvent(new CustomEvent("central:view",{detail:view}));$("sidebar").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"}); }
   function openModal(app=null) { $("appForm").reset();$("appId").value=app?.id||"";$("modalTitle").textContent=app?"Editar aplicativo":"Adicionar aplicativo";$("appName").value=app?.name||"";$("appDescription").value=app?.description||"";$("appUrl").value=app?.url||"";$("appIcon").value=app?.icon||"⭐";$("appColor").value=app?.color||"blue";$("appActive").checked=app?Boolean(app.active):true;$("formError").classList.add("hidden");$("appModal").classList.remove("hidden");setTimeout(()=>$ ("appName").focus(),30); }
   function closeModal() { $("appModal").classList.add("hidden"); }
   function editApp(id) { const app=apps.find(a=>a.id===id);if(app)openModal(app); }
@@ -75,7 +76,7 @@
     if(!supabase){showAuth();setAuthMessage("Não foi possível carregar a biblioteca de conexão. Verifique a internet e atualize a página.",true);return;}
     // Único ponto de entrada: INITIAL_SESSION, SIGNED_IN e TOKEN_REFRESHED passam pelo mesmo controle.
     supabase.auth.onAuthStateChange((_event,session)=>{setTimeout(async()=>{
-      user=session?.user||null;
+      user=session?.user||null; document.dispatchEvent(new CustomEvent("central:user",{detail:user}));
       if(!user){loadedUserId=null;apps=[];render();showAuth();return;}
       showApp();
       try{await ensureLoaded();}catch(err){showToast("Erro ao carregar do Supabase: "+(err.message||"verifique a tabela e as políticas RLS."));}

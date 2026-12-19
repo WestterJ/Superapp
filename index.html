@@ -13,12 +13,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../core/css/tokens.css?v=1.0.1">
   <link rel="stylesheet" href="../core/css/components.css?v=1.0.1">
-  <link rel="stylesheet" href="style.css?v=1.2.0">
+  <link rel="stylesheet" href="style.css?v=1.3.0">
   <script>try{const t=localStorage.getItem('core.theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="../core/js/icons.js?v=1.0.1" defer></script>
-  <script src="app.js?v=1.2.0" defer></script>
-  <script src="layout.js?v=1.2.0" defer></script>
+  <script src="app.js?v=1.3.0" defer></script>
+  <script src="layout.js?v=1.3.0" defer></script>
+  <script src="ia-painel.js?v=1.3.0" defer></script>
 </head>
 <body class="c-body">
 <div class="auth-screen" id="authScreen"><main class="c-login" aria-labelledby="authTitle"><div class="c-login__card">
@@ -33,10 +34,11 @@
 </div></main></div>
 <div class="app-shell hidden" id="appShell">
   <aside class="sidebar" id="sidebar" aria-label="Menu">
-    <div class="side-brand"><span class="c-mark"><span data-icon="grid"></span></span><div><strong>Minha Central</strong><small>v1.2.0</small></div></div>
+    <div class="side-brand"><span class="c-mark"><span data-icon="grid"></span></span><div><strong>Minha Central</strong><small>v1.3.0</small></div></div>
     <nav class="main-nav" aria-label="Menu principal">
       <button class="nav-item active" type="button" data-view="home"><span data-icon="home"></span>Início</button>
       <button class="nav-item" type="button" data-view="manage"><span data-icon="grid"></span>Gerenciar aplicativos</button>
+      <button class="nav-item hidden" type="button" data-view="ia" id="navIa"><span data-icon="sparkles"></span>Uso da IA</button>
       <button class="nav-item" type="button" data-view="settings"><span data-icon="settings"></span>Configurações</button>
     </nav>
     <div class="sidebar-bottom">
@@ -66,6 +68,29 @@
       <div class="panel"><div class="panel-header"><div><h2>Seus atalhos</h2><p id="appCount">0 aplicativos cadastrados</p></div><button class="c-btn c-btn--primary" type="button" id="addAppManage"><span data-icon="plus"></span>Novo aplicativo</button></div>
         <div class="table-wrap"><table><thead><tr><th>Aplicativo</th><th>Endereço</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="appTable"></tbody></table></div>
         <p class="c-help">Os atalhos ficam no Supabase, separados por conta, e aparecem em todos os seus aparelhos.</p>
+      </div>
+    </section>
+    <section class="view" id="iaView">
+      <div class="ia-stack">
+        <div class="panel">
+          <div class="panel-header">
+            <div><h2>Uso da IA em todos os apps</h2><p id="iaAtualizado">Carregando…</p></div>
+            <div class="ia-actions">
+              <div class="ia-seg" role="group" aria-label="Período">
+                <button type="button" data-dias="7">7 dias</button><button type="button" data-dias="30" aria-pressed="true">30 dias</button><button type="button" data-dias="90">90 dias</button>
+              </div>
+              <button class="c-btn c-btn--secondary" type="button" id="iaRecarregar"><span data-icon="clock"></span>Atualizar</button>
+            </div>
+          </div>
+          <div class="ia-stats" id="iaStats"></div>
+        </div>
+        <div class="panel"><h2>Limite das últimas 24 horas</h2><p class="ia-sub">Cada conta pode fazer <b id="iaLimGeral">60</b> chamadas com sucesso por dia, somando todos os apps, e no máximo <b id="iaLimEdital">10</b> análises de edital. Falhas não contam.</p><div id="iaLimites"></div></div>
+        <div class="panel"><h2>Chamadas por dia</h2><p class="ia-sub" id="iaLegenda"></p><div class="ia-chart" id="iaChart"></div></div>
+        <div class="ia-cols">
+          <div class="panel"><h2>Por aplicativo</h2><div class="c-table-wrap"><table class="c-table c-table--cards"><thead><tr><th>App</th><th>Chamadas</th><th>Falhas</th><th>Tokens</th><th>Tempo médio</th></tr></thead><tbody id="iaApps"></tbody></table></div></div>
+          <div class="panel"><h2>Por tipo de uso</h2><div class="c-table-wrap"><table class="c-table c-table--cards"><thead><tr><th>Uso</th><th>Chamadas</th><th>Falhas</th><th>Tokens</th></tr></thead><tbody id="iaTipos"></tbody></table></div></div>
+        </div>
+        <div class="panel"><h2>Últimas chamadas</h2><div class="c-table-wrap"><table class="c-table c-table--cards"><thead><tr><th>Quando</th><th>App</th><th>Uso</th><th>Conta</th><th>Situação</th><th>Tokens</th><th>Tempo</th></tr></thead><tbody id="iaRecentes"></tbody></table></div><p class="c-help">Os tokens vêm do próprio Gemini. "Reserva" indica que o modelo principal demorou ou falhou e outro modelo respondeu.</p></div>
       </div>
     </section>
     <section class="view" id="settingsView">
