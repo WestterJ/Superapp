@@ -35,3 +35,6 @@ Envie os cinco arquivos diretamente à raiz do repositório GitHub Pages, substi
 - Menu "Uso da IA", visível só para o administrador da Central (`central_is_admin`).
 - Números do período (7, 30 ou 90 dias), limite das últimas 24 h por conta, gráfico por dia, uso por app e por tipo, e as 40 últimas chamadas.
 - Dados da função `central_ia_painel` (tabela `ai_eventos`); a tela só lê, não grava nada.
+
+## v1.3.1 — 19/12/2026
+- Confirmações de sair e de excluir atalho na janela do design comum (core/js/dialogs.js).
