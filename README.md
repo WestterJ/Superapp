@@ -38,3 +38,7 @@ Envie os cinco arquivos diretamente à raiz do repositório GitHub Pages, substi
 
 ## v1.3.1 — 19/12/2026
 - Confirmações de sair e de excluir atalho na janela do design comum (core/js/dialogs.js).
+
+## v1.4.0 — 19/12/2026
+- Gerenciar aplicativos: botão "Aplicar padrão da família". Corrige links com maiúscula/minúscula errada (ex.: /Planner/ dava erro), ajusta ícone e cor de cada app da família, adiciona os que faltam e mostra tudo antes de aplicar. Os nomes dados pela pessoa são mantidos.
+- Central vazia: "Adicionar os apps da família".

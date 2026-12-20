@@ -45,6 +45,48 @@
     }
     render(); $("syncStatus").textContent="SUPABASE CONECTADO · SINCRONIZADO";
   }
+  // v1.4.0: padrão da família de apps (endereço, ícone e cor de cada um). O botão "Aplicar padrão da família"
+  // corrige links com maiúscula/minúscula errada, ajusta ícone e cor dos apps conhecidos e adiciona os que faltam.
+  // Os nomes escolhidos pela pessoa são mantidos.
+  const FAMILIA_BASE = "https://westterj.github.io/";
+  const FAMILIA = [
+    { k: "nutri-bio", nome: "Diário Nutricional", desc: "Refeições, metas, medidas e bioimpedância.", icon: "🥗", color: "green" },
+    { k: "estudos", nome: "Planejador de Estudos", desc: "Concursos, edital, cronograma e histórico de estudo.", icon: "📚", color: "blue" },
+    { k: "MediControl", nome: "MediControl", desc: "Medicamentos, doses, estoque e receitas.", icon: "💊", color: "teal" },
+    { k: "compras", nome: "Lista de Compras", desc: "Lista, preços e notas fiscais da família.", icon: "🛒", color: "orange" },
+    { k: "planner", nome: "Planner Escolar", desc: "Provas, trabalhos e agenda escolar da família.", icon: "🎒", color: "purple" }
+  ];
+  const CORES_NOME = { green: "verde", blue: "azul", teal: "verde-azulado", orange: "laranja", purple: "roxo", gold: "dourado", rose: "rosé" };
+  function familiaDe(url) {
+    try { const u = new URL(url); if (u.hostname.toLowerCase() !== "westterj.github.io") return null;
+      const seg = (u.pathname.split("/")[1] || "").toLowerCase(); return FAMILIA.find(f => f.k.toLowerCase() === seg) || null; } catch { return null; }
+  }
+  function urlCorrigida(url, f) { const u = new URL(url); const partes = u.pathname.split("/"); partes[1] = f.k; u.pathname = partes.join("/"); return u.href; }
+  function planoFamilia() {
+    const mudar = [], vistos = new Set();
+    apps.forEach(a => { const f = familiaDe(a.url); if (!f) return; vistos.add(f.k);
+      const novo = { ...a }, o = [];
+      if (urlCorrigida(a.url, f) !== a.url) { novo.url = urlCorrigida(a.url, f); o.push("corrigir o link"); }
+      if (a.icon !== f.icon) { novo.icon = f.icon; o.push("ícone"); }
+      if (a.color !== f.color) { novo.color = f.color; o.push("cor " + (CORES_NOME[f.color] || f.color)); }
+      if (!String(a.description || "").trim()) { novo.description = f.desc; o.push("descrição"); }
+      if (o.length) mudar.push({ item: novo, texto: "• " + a.name + ": " + o.join(", ") });
+    });
+    const novos = FAMILIA.filter(f => !vistos.has(f.k)).map(f => ({ item: { name: f.nome, description: f.desc, url: FAMILIA_BASE + f.k + "/", icon: f.icon, color: f.color, active: true }, texto: "• adicionar " + f.nome }));
+    return { mudar, novos };
+  }
+  async function aplicarFamilia() {
+    const { mudar, novos } = planoFamilia();
+    if (!mudar.length && !novos.length) { showToast("Seus atalhos já seguem o padrão da família."); return; }
+    const ok = await CoreDialog.confirm({ title: "Aplicar padrão da família", message: "Estas mudanças serão feitas nos seus atalhos:\n\n" + [...mudar, ...novos].map(x => x.texto).join("\n") + "\n\nOs nomes que você deu aos atalhos continuam iguais.", ok: "Aplicar" });
+    if (!ok) return;
+    let feitos = 0, erros = 0;
+    for (const m of mudar) { try { const s = await saveCloudApp(m.item, false); apps = apps.map(a => a.id === s.id ? s : a); feitos++; } catch (e) { erros++; console.warn(e); } }
+    for (const n of novos) { try { apps.push(await saveCloudApp(n.item, true)); feitos++; } catch (e) { erros++; console.warn(e); } }
+    render();
+    showToast(erros ? `${feitos} mudança(s) feita(s); ${erros} não puderam ser salvas.` : `Pronto: ${feitos} mudança(s) nos seus atalhos.`);
+  }
+
   async function saveCloudApp(item,isNew) {
     const payload={user_id:user.id,name:item.name,description:item.description,url:item.url,icon:item.icon,color:item.color,active:item.active};
     const result=isNew?await supabase.from("central_apps").insert(payload).select().single():await supabase.from("central_apps").update(payload).eq("id",item.id).select().single();
@@ -68,7 +110,7 @@
   // Fase 6: os apps deste endereço compartilham o mesmo login. "Sair" vale para todos eles neste navegador (scope local),
   // sem derrubar a sessão nos outros aparelhos.
   $("signOut").addEventListener("click",async()=>{if(!(await CoreDialog.confirm({title:"Sair da conta",message:"Sair da sua conta neste navegador?\n\nDiário, Estudos, MediControl, Compras e Planner usam o mesmo login e também vão pedir para entrar de novo neste navegador. Nos seus outros aparelhos você continua conectado.",ok:"Sair"})))return;const {error}=await supabase.auth.signOut({scope:"local"});if(error)showToast(error.message);});
-  document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.view)));$("heroManage").addEventListener("click",()=>navigate("manage"));["addAppTop","addAppManage","emptyAdd"].forEach(id=>$(id).addEventListener("click",()=>openModal()));$("mobileMenu").addEventListener("click",()=>$ ("sidebar").classList.toggle("open"));$("closeModal").addEventListener("click",closeModal);$("cancelModal").addEventListener("click",closeModal);$("appModal").addEventListener("click",e=>{if(e.target===$("appModal"))closeModal();});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+  document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.view)));$("heroManage").addEventListener("click",()=>navigate("manage"));["addAppTop","addAppManage","emptyAdd"].forEach(id=>$(id).addEventListener("click",()=>openModal()));["familiaManage","emptyFamilia"].forEach(id=>$(id).addEventListener("click",()=>aplicarFamilia()));$("mobileMenu").addEventListener("click",()=>$ ("sidebar").classList.toggle("open"));$("closeModal").addEventListener("click",closeModal);$("cancelModal").addEventListener("click",closeModal);$("appModal").addEventListener("click",e=>{if(e.target===$("appModal"))closeModal();});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
   $("appForm").addEventListener("submit",async e=>{e.preventDefault();const id=$("appId").value,name=$("appName").value.trim(),url=safeUrl($("appUrl").value.trim());if(!name){$("formError").textContent="Informe o nome do aplicativo.";$("formError").classList.remove("hidden");return;}if(!url){$("formError").textContent="Informe um link válido começando com http:// ou https://.";$("formError").classList.remove("hidden");return;}const item={id,name,description:$("appDescription").value.trim(),url,icon:$("appIcon").value,color:$("appColor").value,active:$("appActive").checked};const submit=$("appForm").querySelector('[type="submit"]');submit.disabled=true;try{const saved=await saveCloudApp(item,!id);if(id)apps=apps.map(a=>a.id===id?saved:a);else apps.push(saved);render();closeModal();showToast(id?"Aplicativo atualizado na nuvem.":"Aplicativo cadastrado na nuvem.");}catch(err){$("formError").textContent=err.message||"Não foi possível salvar no Supabase.";$("formError").classList.remove("hidden");}finally{submit.disabled=false;}});
   document.addEventListener("click",async e=>{const open=e.target.closest("[data-open]"),edit=e.target.closest("[data-edit]"),toggle=e.target.closest("[data-toggle]"),del=e.target.closest("[data-delete]");if(open){const app=apps.find(a=>a.id===open.dataset.open),url=safeUrl(app?.url);if(url)window.open(url,"_blank","noopener,noreferrer");else{navigate("manage");editApp(open.dataset.open);showToast("Adicione o link publicado deste aplicativo.");}}if(edit)editApp(edit.dataset.edit);if(toggle){const app=apps.find(a=>a.id===toggle.dataset.toggle);if(app){try{const saved=await saveCloudApp({...app,active:!app.active},false);apps=apps.map(a=>a.id===saved.id?saved:a);render();showToast("Exibição atualizada na nuvem.");}catch(err){showToast(err.message||"Erro ao atualizar.");}}}if(del){const app=apps.find(a=>a.id===del.dataset.delete);if(app&&await CoreDialog.confirm({title:"Excluir aplicativo",message:`Excluir "${app.name}" da Minha Central? O aplicativo continua existindo; só o atalho sai daqui.`,ok:"Excluir",danger:true})){const {error}=await supabase.from("central_apps").delete().eq("id",app.id);if(error)showToast(error.message||"Erro ao excluir.");else{apps=apps.filter(a=>a.id!==app.id);render();showToast("Aplicativo removido da nuvem.");}}}});
 
