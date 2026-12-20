@@ -179,3 +179,7 @@ td a { color: var(--accent-ink); overflow-wrap: anywhere; }
   .ia-v { text-align: right; }
   .ia-actions { width: 100%; }
 }
+
+/* v1.4.0 */
+.manage-actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+.empty-state .manage-actions { justify-content: center; margin-top: var(--sp-3); }
