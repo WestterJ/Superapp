@@ -42,3 +42,6 @@ Envie os cinco arquivos diretamente à raiz do repositório GitHub Pages, substi
 ## v1.4.0 — 19/12/2026
 - Gerenciar aplicativos: botão "Aplicar padrão da família". Corrige links com maiúscula/minúscula errada (ex.: /Planner/ dava erro), ajusta ícone e cor de cada app da família, adiciona os que faltam e mostra tudo antes de aplicar. Os nomes dados pela pessoa são mantidos.
 - Central vazia: "Adicionar os apps da família".
+
+## v1.4.1 — 20/12/2026
+- Criar conta exige senha de no mínimo 8 caracteres; entrar continua aceitando as senhas atuais.
